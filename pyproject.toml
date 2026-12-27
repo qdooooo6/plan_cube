@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plan-cube-community"
+# 版本号**唯一来源**：src/cube/__init__.py 的 __version__。
+# 这里不再写一份字面量——两处各写一份，迟早会对不上。
+dynamic = ["version"]
+description = "计划魔方社区版｜目标-计划-任务-独立评审-知识沉淀闭环自托管服务"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.135.3",
+    "pydantic==2.12.5",
+    "sqlalchemy==2.0.49",
+    "psycopg[binary]==3.3.3",
+    "uvicorn==0.44.0",
+    # 真人密码哈希（执行计划 v1.2 §10.9.2-3）。用成熟的 Argon2id 实现，
+    # 自带盐与参数并编码进哈希串，绝不用机器令牌那套快速哈希代替。
+    "argon2-cffi==25.1.0",
+    # 受控远程 MCP 网关。**这条以前漏了**：运行中的实例因为 venv 里恰好装过
+    # mcp 才没暴露，按 pyproject 做干净安装时 cube.mcp_server 直接 ImportError，
+    # 装出来的产品没有 MCP 网关。版本对齐运行实例实测值。
+    "mcp==2.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "httpx==0.28.1",
+]
+
+[project.scripts]
+# 安装后提供 cube-cli，用于初始化管理员等运维命令。
+# 原先漏了这条，wheel 装完没有 cube-cli 可执行文件。
+cube-cli = "cube.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.dynamic]
+version = { attr = "cube.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# 前端资源打进 wheel。原先只打 Python 包，wheel 里没有 web/，
+# 装出来的实例找不到 index.html/app.js，页面 404。
+# 装成 cube/web 的包内资源，app.py 用 importlib.resources 定位，
+# 不再依赖「源码目录的上一级」这种只在本机成立的位置假设。
+[tool.setuptools.package-data]
+"cube" = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# 测试包路径（2026-11-26 修复）：显式声明源码根，不再依赖宿主机 PYTHONPATH。
+# 之前不设 PYTHONPATH 时 pytest 会加载 b01-cube 的 cube 包（旧目录），
+# 导致 8 个测试文件收集时 ImportError。声明式方案不依赖人记得 export。
+pythonpath = ["src"]

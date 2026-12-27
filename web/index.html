@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="pre-auth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>计划魔方社区版</title>
+<link rel="stylesheet" href="./style.css" />
+<!-- 首帧主题（2026-11-27）：主题存在接口里，JS 要等接口返回才知道深浅。
+     若不在首帧前定好，深色用户会先看到白屏再闪成暗色。
+     这里用上次缓存的主题同步判断，紧跟在 style.css 之后加载深色样式，
+     保证深色覆盖浅色；浏览器会等样式加载完才画第一帧。 -->
+<script>
+(function () {
+  try {
+    // 手动切换过就以用户为准（2026-11-28）：用户自己切的色，
+    // 刷新后不该被服务端配置覆盖回去 —— 那等于用户的选择没用。
+    var manual = localStorage.getItem('plan_cube_theme_manual');
+    var t = (manual === 'dark' || manual === 'light') ? manual
+           : localStorage.getItem('plan_cube_theme');
+    if (t === 'dark') {
+      document.documentElement.classList.add('theme-dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', '#171614');
+      var l = document.createElement('link');
+      l.id = 'theme-dark-css';
+      l.rel = 'stylesheet';
+      l.href = './theme-dark.css';
+      document.head.appendChild(l);
+    }
+  } catch (e) { /* 隐私模式没有 localStorage，走默认浅色 */ }
+})();
+</script>
+<!-- favicon：用品牌 SVG 本身（部署子路径 /cube/ 下相对路径直接命中，不另建静态资源服务） -->
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="./favicon.png" type="image/png" sizes="32x32" />
+<link rel="icon" href="./favicon.ico" sizes="any" />
+</head>
+<body>
+<header class="topbar">
+  <!-- 点左上角品牌区回首页（2026-11-27 老大要求）。做成真链接而不是 JS 点击：
+       中键新窗口、右键复制地址都能用，也符合「logo 点回首页」的通用习惯。 -->
+  <a class="brand" href="#/home" aria-label="回首页">
+    <!-- 社区自建中性标识；不含官方商业版 Logo 或品牌资产。 -->
+    <img class="logo" data-brand-logo src="./community-logo.svg" alt="" aria-hidden="true" />
+    <span id="brandName" data-brand-name>计划魔方社区版</span>
+    <span class="brand-org" id="brand-org" hidden></span>
+  </a>
+
+  <nav class="topnav" role="tablist" aria-label="主导航">
+    <button class="tab is-active" data-view="home" role="tab" aria-selected="true">首页</button>
+    <button class="tab" data-view="projects" role="tab" aria-selected="false">项目</button>
+    <button class="tab" data-view="tasks" role="tab" aria-selected="false">任务</button>
+    <button class="tab" data-view="knowledge" role="tab" aria-selected="false">知识库</button>
+    <button class="tab" data-view="me" role="tab" aria-selected="false">我的</button>
+  </nav>
+
+  <div class="topbar-right">
+    <!-- 深浅色切换（2026-11-28 老大要求：首页能自己切浅色/深色）。
+         放在导航栏右侧而不是首页内容里 —— 首页之外每个页面也用得上，
+         放页头的话只有首页有入口，其他页面切不了。
+         图标用内联 SVG（跟底部手机导航一致）：太阳=当前浅色可点深色，
+         月亮=当前深色可点浅色；aria-label 说明当前状态，屏幕阅读器也读得到。
+         真正的按钮不是装饰：点它立刻换色，并记在这台电脑上（localStorage）。 -->
+    <button class="theme-toggle" id="theme-toggle" type="button"
+            aria-label="切换到深色模式" title="切换深色/浅色">
+      <svg class="theme-ico theme-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.6v2.2M12 19.2v2.2M21.4 12h-2.2M4.8 12H2.6M18.6 5.4l-1.6 1.6M7 17l-1.6 1.6M18.6 18.6 17 17M7 7 5.4 5.4" />
+      </svg>
+      <svg class="theme-ico theme-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 13.2A8.4 8.4 0 0 1 10.8 3.6a8.4 8.4 0 1 0 9.6 9.6Z" />
+      </svg>
+    </button>
+
+    <button class="theme-toggle notification-entry" id="notification-entry" type="button"
+            aria-label="系统通知" aria-haspopup="dialog" title="系统通知" hidden></button>
+
+    <div class="who" id="who">
+      <span class="who-date" id="who-date"></span>
+      <!-- 姓名旁的箭头是「假暗示」：点了没菜单、URL 不变。
+         改成真实入口：点姓名进「我的」（身份、接入、连接、账户设置都在那里）。 -->
+      <span class="avatar" id="who-avatar" aria-hidden="true">·</span>
+      <a class="who-name" id="who-name" href="#/me">正在确认身份…</a>
+    </div>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main id="view" class="view"><div class="empty">正在读取真实数据…</div></main>
+
+<!-- 手机底部四入口：图标与文字同源，PC 不显示 -->
+<nav class="tabbar" aria-label="主导航（手机）">
+  <button class="tabbar-btn is-active" data-view="home" aria-current="page">
+    <span class="t-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.2 10.6 12 3.4l8.8 7.2" />
+        <path d="M5.6 9.4V20.2h12.8V9.4" />
+        <path d="M9.8 20.2v-5.4h4.4v5.4" />
+      </svg>
+    </span>
+    <span>首页</span>
+  </button>
+  <button class="tabbar-btn" data-view="projects">
+    <span class="t-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.9 21.4 8 12 13.1 2.6 8 12 2.9Z" />
+        <path d="M2.6 12.2 12 17.3l9.4-5.1" />
+        <path d="M2.6 16.2 12 21.3l9.4-5.1" />
+      </svg>
+    </span>
+    <span>项目</span>
+  </button>
+  <button class="tabbar-btn" data-view="tasks">
+    <span class="t-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.2 3.4h5.6v2.8H9.2z" />
+        <path d="M15 4.9h2.4A1.7 1.7 0 0 1 19.1 6.6v12.7a1.7 1.7 0 0 1-1.7 1.7H6.6a1.7 1.7 0 0 1-1.7-1.7V6.6a1.7 1.7 0 0 1 1.7-1.7H9" />
+        <path d="M8.7 13.4 10.9 15.6l4.4-4.6" />
+      </svg>
+    </span>
+    <span>任务</span>
+  </button>
+  <button class="tabbar-btn" data-view="knowledge">
+    <span class="t-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 5.2c2.4-.8 5.2-.6 8 .6 2.8-1.2 5.6-1.4 8-.6v13.4c-2.4-.8-5.2-.6-8 .6-2.8-1.2-5.6-1.4-8-.6V5.2Z" />
+        <path d="M12 5.8v13.4" />
+      </svg>
+    </span>
+    <span>知识库</span>
+  </button>
+  <button class="tabbar-btn" data-view="me">
+    <span class="t-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="7.8" r="3.5" />
+        <path d="M4.9 20.1c.9-3.7 3.7-5.7 7.1-5.7s6.2 2 7.1 5.7" />
+      </svg>
+    </span>
+    <span>我的</span>
+  </button>
+</nav>
+
+<script type="module" src="./app.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){if(window.loadBrand)window.loadBrand();});</script>
+</body>
+</html>

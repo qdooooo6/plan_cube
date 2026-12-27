@@ -1,0 +1,37 @@
+# 计划魔方产品树换行符规则
+#
+# 背景：产品代码跑在 Linux（现役服务器）上，但仓库在 Windows 侧编辑。
+# Windows 的 core.autocrlf=true 会把 LF 变成 CRLF 写回工作区，
+# 下次提交时又按 CRLF 存进索引 —— 反复几次，仓库里的代码就带 Windows 换行符了。
+#
+# 这里显式声明：文本文件一律以 LF 存进仓库、也以 LF 检出。
+# 二进制文件标记为 -text，避免任何转换。
+#
+# 2026-11-27 建 git 基线时补上。
+
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.js    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.toml  text eol=lf
+*.sql   text eol=lf
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# 二进制：不转换
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.svg   text eol=lf
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.pdf   binary

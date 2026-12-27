@@ -1,0 +1,32 @@
+# 计划魔方社区版产品树忽略项。
+#
+# `_build_stamp.json` 是**部署时落戳文件**（commit + 内容哈希 + 文件数），
+# 由 ops/stamp_build.py 在部署那一刻写到产品根。
+# 它是**每个实例各自的部署事实**，不进仓库：
+#   - 仓库里那份永远只反映最后一次在本地跑落戳脚本的结果，会误导人；
+#   - 落戳文件本身会参与 ops/fingerprint.py 的排除逻辑，误提交会自指。
+_build_stamp.json
+
+# 部署/运行期产物
+.venv/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.env
+.env.bak-*
+.pepper
+.secrets/
+evidence/
+# ── 2026-11-27 建 git 基线时补的忽略项 ──
+# .bak-* 手工备份：git 本身就是备份机制，以后不再手工备份
+*.bak-*
+*.bak
+# 数据库备份（几十 MB，不进仓库）
+_backup/
+# 迁移表/清单类运行期产物
+_candidate_manifest.json
+# shell 重定向事故产物
+=*
+# ops/state/experience：扫描工具的运行期产物，文件名带冒号
+# （Windows 上非法字符，克隆会失败 —— 这也是仓库长期落后的隐藏原因之一）
+ops/state/

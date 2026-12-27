@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>企业自助注册｜计划魔方社区版</title>
+<link rel="stylesheet" href="./style.css" />
+<style>
+  body{margin:0;background:#f5f6f4;color:#1f2521;font-family:inherit}
+  .reg-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+  .reg-card{background:#fff;border:1px solid #d9ded9;border-radius:14px;width:100%;max-width:460px;padding:32px;box-shadow:0 14px 42px rgba(34,47,39,.08);box-sizing:border-box}
+  .reg-card h1{font-size:22px;margin:0 0 8px}
+  .reg-card p.sub{color:#66706a;font-size:13px;margin:0 0 24px}
+  .reg-card label{display:block;font-size:13px;margin:0 0 6px}
+  .reg-card input{width:100%;padding:10px 12px;border:1px solid #d9ded9;border-radius:8px;box-sizing:border-box;margin:0 0 16px;font-size:14px}
+  .reg-card button{width:100%;padding:11px;border:0;border-radius:8px;background:#2f6b4f;color:#fff;font-size:15px;cursor:pointer}
+  .reg-card button:disabled{opacity:.6;cursor:not-allowed}
+  .msg{margin-top:16px;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap}
+  .msg.ok{background:#e7f0ea;color:#2f6b4f}.msg.err{background:#f8e9e6;color:#94443c}
+</style>
+</head>
+<body>
+<div class="reg-wrap"><div class="reg-card">
+  <h1>开通企业实例</h1>
+  <p class="sub">提交后由系统受控开通独立实例；开通成功后从真正就绪时刻起算 14 天试用。</p>
+  <form id="reg-form">
+    <label for="f-org">企业名称</label>
+    <input id="f-org" autocomplete="organization" required maxlength="80" />
+    <label for="f-admin">首位管理员称呼</label>
+    <input id="f-admin" required maxlength="40" />
+    <label for="f-email">联系邮箱</label>
+    <input id="f-email" type="email" autocomplete="email" required />
+    <button type="submit" id="f-submit">提交注册申请</button>
+  </form>
+  <div id="reg-msg" class="msg" hidden></div>
+</div></div>
+<script>
+(function(){
+  var BASE = location.pathname.indexOf('/cube') === 0 ? '/cube' : '';
+  function api(p){ return BASE + p; }
+  var form = document.getElementById('reg-form');
+  var msg = document.getElementById('reg-msg');
+  var btn = document.getElementById('f-submit');
+  function show(text, ok){ msg.hidden=false; msg.className='msg '+(ok?'ok':'err'); msg.textContent=text; }
+  function ref(){ var m=new URLSearchParams(location.search).get('ref'); return m||null; }
+  form.addEventListener('submit', async function(e){
+    e.preventDefault(); msg.hidden=true; btn.disabled=true;
+    try {
+      var body={org_name:document.getElementById('f-org').value.trim(),
+        admin_name:document.getElementById('f-admin').value.trim(),
+        email:document.getElementById('f-email').value.trim()};
+      var r=ref(); if(r){ body.channel_code=r; }
+      var res=await fetch(api('/v1/public/register'),{method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      var out=await res.json().catch(function(){return {};});
+      if(!res.ok||out.ok===false){ show(out.message||('提交失败（HTTP '+res.status+'）'),false); return; }
+      show('申请已受理（'+out.application_id+'）。
+当前合成环境：请由运营侧完成验证与受控开通；开通成功后会生成独立企业地址。',true);
+      form.reset();
+    } catch(err){ show('连接失败：'+err.message,false); }
+    finally { btn.disabled=false; }
+  });
+})();
+</script>
+</body>
+</html>
