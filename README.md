@@ -2,11 +2,19 @@
 
 [简体中文](README.zh-CN.md)
 
-**Get work done with people and AI, and turn what worked into your team's next advantage.**
+**A workspace for teams to get work done with people and AI.**
 
-Using more AI tools does not automatically make a team better at delivering work. When a person or an AI changes, the same instructions often have to be explained again. Results vary, reviews miss important requirements, and valuable experience stays in individual conversations.
+Get real work done together, then keep what worked so your team can use it next time.
 
-Plan Cube is a self-hosted workspace for organizing people and AI around real work. It connects objectives, plans, responsibilities, capabilities, independent review and reusable organizational knowledge. Your team's methods can travel with the work, rather than depend on a particular person, model or chat history.
+Your team may already use AI for writing, design, development or business operations. Yet someone still has to explain requirements, coordinate work and check the results. When a person or model changes, useful methods can disappear into old conversations.
+
+Plan Cube is self-hosted and helps teams address three practical questions:
+
+- **Team management:** Who does what, who is accountable, and what is each person or AI allowed to do?
+- **Delivery:** How can different people, AI tools and specialist software work toward the same goal and deliver a usable result?
+- **Team growth:** How can useful experience and working methods stay with the team when people or models change?
+
+Configure six kinds of working resources as needed: workstations, methods (SOPs), skills, knowledge, tools and project templates. Combine and adjust these resources for the work at hand. Models, executable skills and external tools still need to be configured and verified in their authorized execution environments; Plan Cube does not automatically provide those specialist capabilities.
 
 ## How it works
 
@@ -20,9 +28,9 @@ For example, a small content team can define a publishing workflow, provide its 
 
 ## Who is it for?
 
-- Small teams coordinating human experts and multiple AI tools.
-- Businesses that want their working methods to survive changes in people and models.
-- AI builders and service providers integrating agents with existing business workflows.
+- Project teams and founders already using multiple AI tools.
+- Studios, content teams and professional services teams with clear deliverables.
+- Teams connecting AI to existing systems, and AI builders or service providers working on client projects.
 
 Plan Cube is not a model provider or a replacement for every business system. Community Edition provides the work coordination and review mechanisms. Your connected execution tools supply their own models, access and professional capabilities.
 
@@ -38,7 +46,7 @@ The Community Edition can be self-hosted using Python 3.12+ and PostgreSQL 14+. 
 
 [Agent connection guide](docs/en/agent-connection.md) · [Administrator guide](docs/en/admin-guide.md) · [Deployment and validation](docs/en/deployment-validation.md) · [Recurring workflow scheduling](docs/en/scheduling.md)
 
-## Need help getting AI to work in your business?
+## Need help putting AI to work in your team?
 
 The software is available for self-hosting. Commercial services are optional and scoped separately.
 
